@@ -26,3 +26,6 @@ package/.ui5-tooling-modules/
 
 # Local agent / tooling state
 .claude/
+
+# Script-embed demo serves a copy of the package (see test/webapp/embed.html)
+test/webapp/sa/

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="de">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>ui5-smart-access — Script-Embed</title>
+
+		<!-- An ordinary SAPUI5 page. Nothing here knows about the assistant. -->
+		<script
+			id="sap-ui-bootstrap"
+			src="resources/sap-ui-core.js"
+			data-sap-ui-libs="sap.m"
+			data-sap-ui-compat-version="edge"
+			data-sap-ui-frame-options="trusted"
+			data-sap-ui-async="true"
+		></script>
+
+		<!-- …and this one line is the whole integration. No import, no
+		     controller change, no build step. The package is served from /sa
+		     here; in a real app it is wherever you unpacked it. -->
+		<script src="sa/embed.js" data-corner="bottom-right"></script>
+
+		<style>
+			body {
+				margin: 0;
+				font-family: "72", "72full", Arial, sans-serif;
+				color: #1d2d3e;
+				background: #f5f6f7;
+			}
+			main {
+				max-width: 46rem;
+				margin: 0 auto;
+				padding: 3rem 1.5rem 6rem;
+			}
+			h1 { font-size: 1.9rem; margin: 0 0 0.25rem; color: #1e3a8a; }
+			p.lead { color: #556b82; margin-top: 0; }
+			section { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+			h2 { font-size: 1.1rem; margin: 0 0 0.5rem; }
+			code { background: #eef2f7; padding: 0.1rem 0.35rem; border-radius: 4px; }
+			pre { background: #0f172a; color: #e2e8f0; padding: 1rem; border-radius: 8px; overflow-x: auto; }
+			img { max-width: 100%; border-radius: 8px; }
+			a { color: #0064d9; }
+		</style>
+	</head>
+
+	<body class="sapUiBody">
+		<main>
+			<h1>Script-Embed</h1>
+			<p class="lead">
+				Diese Seite enthält keinerlei Anwendungscode für die
+				Barrierefreiheits-Hilfe — nur ein einziges Script-Tag.
+			</p>
+
+			<section>
+				<h2>Die gesamte Einbindung</h2>
+				<pre>&lt;script src="sa/embed.js" data-corner="bottom-right"&gt;&lt;/script&gt;</pre>
+				<p>
+					Die Schaltfläche unten rechts kommt aus der Bibliothek selbst.
+					Optionen: <code>data-corner</code>, <code>data-offset</code>,
+					<code>data-z-index</code>.
+				</p>
+			</section>
+
+			<section>
+				<h2>Text zum Ausprobieren</h2>
+				<p>
+					Schriftgröße, Kontrast, Nachtmodus, Farbfilter und Vorlesen
+					wirken auf diese Seite genauso wie in einer UI5-Anwendung —
+					die Hilfe arbeitet auf dem fertigen Dokument, nicht auf
+					einzelnen Steuerelementen.
+				</p>
+				<p>
+					<a href="https://www.w3.org/WAI/WCAG22/quickref/">WCAG 2.2 Quick Reference</a>
+					— ein Link, an dem sich „Links hervorheben“ zeigen lässt.
+				</p>
+			</section>
+
+			<section>
+				<h2>Bild</h2>
+				<img src="https://picsum.photos/seed/ui5-smart-access/800/320" alt="Zufälliges Beispielbild" />
+			</section>
+		</main>
+	</body>
+</html>

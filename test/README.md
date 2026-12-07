@@ -34,6 +34,25 @@ As shown in the terminal after executing this command, the app is then running o
 
 (When using yarn, do `yarn start` instead.)
 
+## Try the script embed
+
+`index.html` is the normal integration: the controller calls
+`initAccessibility(this)` and the library mounts its own launcher.
+`embed.html` is the other one — a page with no application code at all, where
+a single `<script>` tag brings the assistant in.
+
+That page loads the package from `webapp/sa`, a gitignored copy that stands in
+for "wherever the customer unpacked it". Create it once:
+
+```sh
+cd ../package && npm run build && cd ../test
+npm run embed-demo
+```
+
+Then open http://localhost:8080/embed.html. Re-run `npm run embed-demo`
+after changing the package, and `npm run build` in `../package` too whenever
+the change has to reach the AMD bundle the embed loads.
+
 ## Debug the App
 
 In the browser, you can directly debug the original TypeScript code, which is supplied via sourcemaps (need to be enabled in the browser's developer console if it does not work straight away). If the browser doesn't automatically jump to the TypeScript code when setting breakpoints, use e.g. `Ctrl`/`Cmd` + `P` in Chrome to open the `*.ts` file you want to debug.

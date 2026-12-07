@@ -20,6 +20,8 @@ export default tseslint.config(
 		}
 	},
 	{
-		ignores: ["eslint.config.mjs", "webapp/test/e2e/**"]
+		// webapp/sa is a copy of the package itself, served so embed.html can
+		// load it like a customer would. It has its own lint rules in package/.
+		ignores: ["eslint.config.mjs", "webapp/test/e2e/**", "webapp/sa/**"]
 	}
 );

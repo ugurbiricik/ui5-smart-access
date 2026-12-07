@@ -9,6 +9,16 @@ framework:
     - name: sap.m
     - name: sap.ui.core
     - name: themelib_sap_horizon
+builder:
+  resources:
+    excludes:
+      # The script-embed demo (webapp/embed.html) is served a copy of the
+      # package itself under webapp/sa. That copy is gitignored, it is ES
+      # modules by design, and it exists to be loaded the way a customer loads
+      # it - never to be fed to the UI5 bundler.
+      - "sa/**"
+      - "embed.html"
+
 # Dev config for `ui5 serve`. The production build lives in ui5-dist.yaml
 # (run via `npm run build` / `npm run build:mta`, which pass `--config ui5-dist.yaml`,
 # and by `mbt build`). Everything below is resolved live from node_modules, so no

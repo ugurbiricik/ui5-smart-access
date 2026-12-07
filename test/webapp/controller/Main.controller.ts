@@ -1,8 +1,6 @@
 import BaseController from "./BaseController";
-import { openAccessPopover, initAccessibility } from "ui5-smart-access";
-import UIEvent from "sap/ui/base/Event";
+import { initAccessibility } from "ui5-smart-access";
 import JSONModel from "sap/ui/model/json/JSONModel";
-import Control from "sap/ui/core/Control";
 
 /**
  * @namespace test.controller
@@ -30,13 +28,10 @@ export default class Main extends BaseController {
 		const oModel = new JSONModel(oData);
 		this.getView()?.setModel(oModel);
 
-		// Re-apply saved preferences on load + enable the global Alt+Shift+<key>
-		// shortcuts, anchored to the launcher button.
-		const oFab = this.byId("accessFab") as Control;
-		initAccessibility(this, oFab);
-	}
-
-	public openAbicsAccessibilityPopover(oEvent: UIEvent): void {
-		void openAccessPopover(this, oEvent);
+		// One call is the whole integration: it mounts the launcher, re-applies
+		// saved preferences on load and enables the global Alt+Shift+<key>
+		// shortcuts. An app that would rather place the button itself passes
+		// that control as the second argument.
+		initAccessibility(this);
 	}
 }

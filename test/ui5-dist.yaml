@@ -13,6 +13,12 @@ builder:
   resources:
     excludes:
       - "test/e2e/**"
+      # The script-embed demo (webapp/embed.html) is served a copy of the
+      # package itself under webapp/sa. That copy is gitignored, it is ES
+      # modules by design, and it exists to be loaded the way a customer loads
+      # it - never to be fed to the UI5 bundler.
+      - "sa/**"
+      - "embed.html"
   customTasks:
     # Transpile the TypeScript controller to JS for the production bundle.
     - name: ui5-tooling-transpile-task

@@ -112,12 +112,7 @@
 		</content>
 	</Page>
 
-	<!-- Floating accessibility launcher (fixed top-right, always visible) -->
-	<Button
-		id="accessFab"
-		icon="sap-icon://accessibility"
-		class="accessFab"
-		press=".openAbicsAccessibilityPopover"
-		tooltip="{i18n>openAccessibility}" />
+	<!-- No launcher here on purpose: the library mounts its own. An app that
+	     wants its own button passes that control to initAccessibility instead. -->
 
 </mvc:View>
