@@ -29,6 +29,12 @@ const FIXED = new Set([
     "--sa-launcher-size",
     "--sa-launcher-offset",
     "--sa-launcher-z",
+    "--sa-launcher-icon",
+    // The width of the host page's own scrollbar, measured at runtime by
+    // js/pageMetrics.js so the docked skin can stop short of it.
+    "--sa-page-inset",
+    // A shape, not a colour: the launcher's figure as a mask image.
+    "--sa-mark",
     "--sa-tts-read",
     "--sa-tts-hover",
     "--sa-bluefilter-cool",

@@ -42,6 +42,21 @@
   --sa-launcher-size: 56px;
   --sa-launcher-offset: 20px;
   --sa-launcher-z: 98;
+  --sa-launcher-icon: 28px;
+
+  /* How far the docked skin keeps clear of the window's right edge: the width
+     of the host page's own scrollbar, measured by js/pageMetrics.js. Zero
+     until something measures it, which is also the right value for a page
+     that has no scrollbar there. */
+  --sa-page-inset: 0px;
+
+  /* The launcher's glyph, as a mask rather than an icon-font character. UI5
+     repaints .sapMBtnIcon on hover with the theme's own button colour, which
+     on an emphasised disc turns the figure the same blue as the disc behind
+     it and the launcher reads as empty. A masked shape takes its colour from
+     this stylesheet, so nothing in the framework can reach it - and it stays
+     sharp at any size, which the icon font at 28px does not. */
+  --sa-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='4.3' r='2.3' fill='black' stroke='none'/%3E%3Cpath d='M4.7 8.9 12 10.5 19.3 8.9'/%3E%3Cpath d='M12 10.5V14.3'/%3E%3Cpath d='M12 14.3 8.5 20.6'/%3E%3Cpath d='M12 14.3 15.5 20.6'/%3E%3C/svg%3E");
 
   --sa-badge-bg: var(--sapContent_BadgeBackground, #d04343);
   --sa-badge-text: var(--sapContent_BadgeTextColor, #ffffff);
@@ -108,12 +123,38 @@
   --sa-ring-y: 0px;
   --sa-ring-delay: 0ms;
   --sa-dock-shadow: -14px 0 36px rgba(0, 0, 0, 0.45);
+  /* The docked column's width, in one place: the CSS sizes the panel with it
+     and js/uiTheme.js hands the same value to the popover as its content
+     width. A percentage cannot do that job - UI5 resolves a percentage
+     content width against the window, not against the panel. */
+  --sa-dock-width: 320px;
 
-  --sa-swatch-horizon: linear-gradient(135deg, #ffffff 0 50%, #0064d9 50% 100%);
-  --sa-swatch-glass: radial-gradient(60px 60px at 25% 20%, #7b5cff, #120f2b 70%);
-  --sa-swatch-dock: linear-gradient(90deg, #f7f8fa 0 62%, #131a2b 62% 100%);
-  --sa-swatch-radial-bg: #1d1715;
-  --sa-swatch-radial-ring: #ff8a4c;
+  /* Each swatch is a 52x40 picture of what the skin does, not a colour chip:
+     a header bar and two lines of content for the stock look, an aurora
+     behind a frosted card for glass, a column against the edge for the dock,
+     seats on an arc for the ring. Layers are listed front to back. */
+  --sa-swatch-horizon:
+    linear-gradient(#c3ccd8, #c3ccd8) no-repeat 8px 22px / 22px 3px,
+    linear-gradient(#c3ccd8, #c3ccd8) no-repeat 8px 29px / 32px 3px,
+    linear-gradient(#0064d9, #0064d9) no-repeat 0 0 / 100% 12px,
+    linear-gradient(#ffffff, #ffffff);
+  --sa-swatch-glass:
+    linear-gradient(rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.06)) no-repeat 9px 10px / 34px 21px,
+    radial-gradient(70% 70% at 16% 6%, rgba(123, 92, 255, 0.95), transparent 70%),
+    radial-gradient(70% 70% at 94% 98%, rgba(0, 194, 178, 0.8), transparent 70%),
+    linear-gradient(#120f2b, #120f2b);
+  --sa-swatch-dock:
+    linear-gradient(#7fd8ff, #7fd8ff) no-repeat 41px 9px / 4px 22px,
+    linear-gradient(#131a2b, #131a2b) no-repeat 100% 0 / 16px 100%,
+    linear-gradient(#c3ccd8, #c3ccd8) no-repeat 8px 15px / 22px 3px,
+    linear-gradient(#c3ccd8, #c3ccd8) no-repeat 8px 22px / 15px 3px,
+    linear-gradient(#f4f6f9, #f4f6f9);
+  --sa-swatch-radial:
+    radial-gradient(circle at 50% 50%, #ff8a4c 0 46%, transparent 48%) no-repeat 34px 21px / 14px 14px,
+    radial-gradient(circle at 50% 50%, #ff8a4c 0 46%, transparent 48%) no-repeat 35px 5px / 8px 8px,
+    radial-gradient(circle at 50% 50%, #ff8a4c 0 46%, transparent 48%) no-repeat 22px 8px / 8px 8px,
+    radial-gradient(circle at 50% 50%, #ff8a4c 0 46%, transparent 48%) no-repeat 14px 19px / 8px 8px,
+    linear-gradient(#1d1715, #1d1715);
 }
 
 /* ── Read-aloud highlight (GLOBAL — applied to host-page blocks while the
@@ -1624,23 +1665,72 @@ html:not([class*="_hc"]) .abicsAccessibilityPopover .saSegControl .sapMSegBBtnIn
    whose geometry has to beat the top/left UI5 writes inline.
    ════════════════════════════════════════════════════════════════════════ */
 
-/* ── Skin picker page ── */
+/* ── Skin picker page ──
+   The rows are drawn by .saThemeRow, not by the list item under it. A
+   sap.m.List paints its items with the SAP theme's own list colours, which
+   stay white however dark the skin being previewed is, and it rings the
+   focused row in the theme's blue whether or not anyone is using the
+   keyboard. Both are stripped here and rebuilt from the assistant's own
+   tokens, so the picker looks like the skin it is offering. */
 .abicsAccessibilityPopover .saThemeIntro {
   display: block;
   margin-bottom: 10px;
 }
 
-.abicsAccessibilityPopover .saThemeRow {
-  gap: 12px;
-  padding: 4px 0;
+.abicsAccessibilityPopover .saThemeList .sapMLIB,
+.abicsAccessibilityPopover .saThemeList .sapMLIB:hover,
+.abicsAccessibilityPopover .saThemeList .sapMLIB.sapMLIBSelected,
+.abicsAccessibilityPopover .saThemeList .sapMLIB.sapMLIBActive {
+  background: transparent;
+  border: 0;
+  padding: 0;
 }
 
+/* The blue ring goes with it. It comes back on the row itself, but only for a
+   reader who is actually on the keyboard - which is the whole difference
+   between :focus and :focus-visible. UI5 focuses the selected row as soon as
+   the page is shown, so under :focus the picker arrived already outlined,
+   before anything had been clicked. */
+.abicsAccessibilityPopover .saThemeList .sapMLIB:focus,
+.abicsAccessibilityPopover .saThemeList .sapMLIB:focus::after {
+  outline: none;
+  border: 0;
+}
+
+.abicsAccessibilityPopover .saThemeList .sapMLIB:focus-visible .saThemeRow {
+  outline: 2px solid var(--sa-focus);
+  outline-offset: 1px;
+}
+
+.abicsAccessibilityPopover .saThemeRow {
+  gap: 12px;
+  padding: 9px 11px;
+  margin-bottom: 6px;
+  border: 1px solid var(--sa-line);
+  border-radius: 12px;
+  background: var(--sa-bg);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.abicsAccessibilityPopover .saThemeList .sapMLIB:hover .saThemeRow {
+  background: var(--sa-row-hover);
+}
+
+.abicsAccessibilityPopover .saThemeList .sapMLIBSelected .saThemeRow {
+  background: var(--sa-row-active);
+  border-color: var(--sa-row-active-line);
+}
+
+/* A picture of the skin rather than a colour chip - the palettes alone say
+   very little about a layout, and the dock and the ring differ from the other
+   two by where they put things, not by what colour they are. */
 .abicsAccessibilityPopover .saThemeSwatch {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
+  width: 52px;
+  height: 40px;
+  border-radius: 8px;
   border: 1px solid var(--sa-line);
   overflow: hidden;
+  box-shadow: var(--sa-shadow-s);
 }
 
 .abicsAccessibilityPopover .saThemeSwatch[data-swatch="horizon"] {
@@ -1656,26 +1746,28 @@ html:not([class*="_hc"]) .abicsAccessibilityPopover .saSegControl .sapMSegBBtnIn
 }
 
 .abicsAccessibilityPopover .saThemeSwatch[data-swatch="radial"] {
-  background: var(--sa-swatch-radial-bg);
-  position: relative;
+  background: var(--sa-swatch-radial);
 }
 
-.abicsAccessibilityPopover .saThemeSwatch[data-swatch="radial"]::after {
-  content: "";
-  position: absolute;
-  inset: 11px;
-  border-radius: 50%;
-  border: 3px solid var(--sa-swatch-radial-ring);
-}
-
+/* Title and description carry the same pinned 14px as the rest of the panel -
+   that pin is what keeps a host page's font-size changes out - so the
+   hierarchy is built from weight and colour instead of size. */
 .abicsAccessibilityPopover .saThemeTitle {
+  /* Spelled out because a sap.m.Text inside a list item takes the SAP theme's
+     list text colour, which is near-black whatever the skin does - readable
+     on the white row UI5 used to paint underneath it, invisible on the dark
+     one the picker now draws itself. */
+  color: var(--sa-text);
   font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
 .abicsAccessibilityPopover .saThemeDesc {
   color: var(--sa-text-2);
-  margin-top: 2px;
+  margin-top: 3px;
+  line-height: 1.35;
 }
+
 
 /* UI5 draws the button focus ring as a border on .sapMBtnInner::before, using
    the theme's own focus colour - a dark blue. On a dark skin that ring all but
@@ -1968,10 +2060,10 @@ html[data-sa-skin="dock"] .abicsAccessibilityPopover {
      geometry is the one place a skin cannot win on specificity alone. */
   position: fixed !important;
   top: 0 !important;
-  right: 0 !important;
+  right: var(--sa-page-inset, 0px) !important;
   left: auto !important;
   bottom: 0 !important;
-  width: 320px !important;
+  width: var(--sa-dock-width) !important;
   height: 100% !important;
   max-height: 100% !important;
   max-width: 86vw;
@@ -1989,6 +2081,22 @@ html[data-sa-skin="dock"] .abicsAccessibilityPopover .sapMPopoverCont {
   max-height: none !important;
 }
 
+/* A floating panel is as tall as its content; a docked one is as tall as the
+   window, and UI5 leaves the content sitting at its own height at the top of
+   it. That is what left the Done button hanging halfway up a column of empty
+   space. Stretching the chain between the popover and the page hands the
+   leftover height to the page, which then pushes its footer to the bottom. */
+html[data-sa-skin="dock"] .abicsAccessibilityPopover .sapMPopoverCont,
+html[data-sa-skin="dock"] .abicsAccessibilityPopover .sapMNav {
+  flex: 1 1 auto;
+}
+
+html[data-sa-skin="dock"] .abicsAccessibilityPopover .sapMPopoverScroll,
+html[data-sa-skin="dock"] .abicsAccessibilityPopover .saNavWrap,
+html[data-sa-skin="dock"] .abicsAccessibilityPopover .sapMNav {
+  height: 100%;
+}
+
 html[data-sa-skin="dock"] .abicsAccessibilityPopover .saMainPage .sapMPanel {
   background: var(--sa-dock-surface);
   border-radius: 9px;
@@ -1998,13 +2106,15 @@ html[data-sa-skin="dock"] .abicsAccessibilityPopover .saMainPage .sapMPanel {
 /* While the dock is open the host page is pushed aside, so the panel never
    covers content. The controller sets the class on <html>. */
 html[data-sa-skin="dock"].saDockOpen body {
-  margin-right: 320px !important;
+  margin-right: calc(var(--sa-dock-width) + var(--sa-page-inset, 0px)) !important;
   transition: margin-right 0.18s ease;
 }
 
 @media (max-width: 640px) {
-  html[data-sa-skin="dock"] .abicsAccessibilityPopover {
-    width: 86vw !important;
+  /* Re-pointing the token is enough: the panel reads its width from it, and so
+     does the content width the popover is given. */
+  html {
+    --sa-dock-width: 86vw;
   }
 
   html[data-sa-skin="dock"].saDockOpen body {
@@ -2013,9 +2123,24 @@ html[data-sa-skin="dock"].saDockOpen body {
 }
 
 /* Same reason as the glass footers; the dock palette is already opaque, but the
-   toolbar still needs the colour spelled out because UI5 paints it white. */
+   toolbar still needs the colour spelled out because UI5 paints it white.
+   The dock is also the one skin whose panel is taller than its content, so the
+   footer is pushed to the bottom of the column instead of being left hanging
+   under the last row with the rest of the column empty below it. */
+/* UI5 renders this VBox as a block, so the footer's margin-top: auto below has
+   nothing to push against until the page is a flex column. The :not() is not
+   optional: the NavContainer hides the page it has navigated away from with a
+   single class, and a display declaration that beats it on specificity leaves
+   both pages on screen stacked on top of each other. */
+html[data-sa-skin="dock"] .abicsAccessibilityPopover .saPage:not(.sapMNavItemHidden) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
 html[data-sa-skin="dock"] .abicsAccessibilityPopover .saMainFooter,
 html[data-sa-skin="dock"] .abicsAccessibilityPopover .saDetailFooter {
+  margin-top: auto;
   background: var(--sa-dock-bg);
   border-top: 1px solid var(--sa-dock-line);
 }
@@ -2027,7 +2152,10 @@ html[data-sa-skin="dock"] .abicsAccessibilityPopover .saDetailFooter {
 .saDock {
   position: fixed;
   top: 50%;
-  right: 0;
+  /* The page's own scrollbar runs down the window edge; sitting on top of it
+     puts the dock outside the page rather than at its edge, and takes the
+     scrollbar away from the reader. js/pageMetrics.js measures the width. */
+  right: var(--sa-page-inset, 0px);
   transform: translateY(-50%);
   z-index: 99;
   display: flex;
@@ -2082,6 +2210,13 @@ html:not([data-sa-skin="dock"]) .saDock,
 }
 
 .saOwnLauncher .sapMBtnInner {
+  /* A sap.m.Button lays its content out for a label beside an icon, which on
+     a round icon-only button leaves the glyph sitting high and left of the
+     middle. Centring it in both directions is the whole fix. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   width: var(--sa-launcher-size, 56px);
   height: var(--sa-launcher-size, 56px);
   min-width: var(--sa-launcher-size, 56px);
@@ -2096,9 +2231,21 @@ html:not([data-sa-skin="dock"]) .saDock,
   background: var(--sa-emph-hover);
 }
 
+/* The figure is painted as a mask of --sa-mark rather than drawn by the icon
+   font: the font character is left at zero size underneath. That is what
+   keeps the glyph visible on hover - UI5 recolours .sapMBtnIcon with the
+   theme's button colour there, which on an emphasised disc is the same blue
+   as the disc, and the launcher looked empty under the pointer. */
 .saOwnLauncher .sapMBtnIcon {
-  color: var(--sa-emph-text);
-  font-size: 24px;
+  width: var(--sa-launcher-icon, 28px);
+  height: var(--sa-launcher-icon, 28px);
+  min-width: var(--sa-launcher-icon, 28px);
+  margin: 0;
+  font-size: 0;
+  line-height: 0;
+  background-color: var(--sa-emph-text);
+  -webkit-mask: var(--sa-mark) center / contain no-repeat;
+  mask: var(--sa-mark) center / contain no-repeat;
 }
 
 /* The button grows a little on hover, which is a hint that it is live. It is
@@ -2146,6 +2293,7 @@ html[data-sa-skin="dock"] .saLauncherControl {
   border-radius: 12px 0 0 12px;
   background: var(--sa-dock-bg);
   box-shadow: -8px 0 24px var(--sa-dock-rail-shadow);
+  max-height: calc(100vh - 16px);
   transform: translateX(100%);
   opacity: 0;
   visibility: hidden;
@@ -2205,6 +2353,26 @@ html[data-sa-skin="dock"] .saLauncherControl {
 
 .saDockIcon::before {
   content: attr(data-sap-ui-icon-content);
+}
+
+/* Eleven buttons, a separator and the way into the panel need about 500px of
+   rail. A window shorter than this gets the compact size rather than a rail
+   that runs off both ends of the screen. */
+@media (max-height: 620px) {
+  .saDockRail {
+    gap: 3px;
+    padding: 7px 6px;
+  }
+
+  .saDockBtn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+
+  .saDockIcon {
+    font-size: 14px;
+  }
 }
 
 .saDockSep {
@@ -2394,8 +2562,29 @@ html:not([data-sa-skin="radial"]) .saRing {
   content: attr(data-sap-ui-icon-content);
 }
 
+/* The centre button wears the same mark as the launcher, at the size the
+   bigger disc can carry: a mask of --sa-mark with the icon font left at zero
+   size underneath it. */
 .saRingCentre .saRingIcon {
+  width: 30px;
+  height: 30px;
+  font-size: 0;
+  line-height: 0;
+  background-color: var(--sa-ring-on-accent);
+  -webkit-mask: var(--sa-mark) center / contain no-repeat;
+  mask: var(--sa-mark) center / contain no-repeat;
+}
+
+/* Open, the centre is the way to close the ring again and shows the
+   framework's own cross, which the mask would hide. */
+.saRing.saRingOpen .saRingCentre .saRingIcon {
+  width: auto;
+  height: auto;
   font-size: 22px;
+  line-height: 1;
+  background-color: transparent;
+  -webkit-mask: none;
+  mask: none;
 }
 
 .saRingBadge {

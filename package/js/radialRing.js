@@ -4,6 +4,7 @@ import { getText } from "./i18nModel.js";
 import { countActiveFeatures, BADGE_PATHS, markLaunchers } from "./launcherBadge.js";
 import { currentUiTheme } from "./uiTheme.js";
 import { setLaunchAnchor } from "./launchAnchor.js";
+import { RING_FEATURES } from "./featureList.js";
 
 // The radial skin: no list at all. A centre button sits in the corner and the
 // features fan out around it on a ring. Like the dock, this lives outside the
@@ -20,16 +21,12 @@ import { setLaunchAnchor } from "./launchAnchor.js";
 const ROOT_ID = "sa-radial-ring";
 const OPEN_CLASS = "saRingOpen";
 
-// Six seats on the ring. Five features plus the way into the full panel: more
-// than that and the arc between buttons closes up to where they merge.
-const ITEMS = [
-    { key: "font", kind: "page", icon: "sap-icon://text", labelKey: "fontSize.title" },
-    { key: "contrast", kind: "page", icon: "sap-icon://paint-bucket", labelKey: "contrastMode.title" },
-    { key: "nightMode", kind: "toggle", icon: "sap-icon://dark-mode", labelKey: "nightMode.title", path: "/nightModeActive" },
-    { key: "colorBlindness", kind: "page", icon: "sap-icon://palette", labelKey: "colorBlindness.title" },
-    { key: "tts", kind: "page", icon: "sap-icon://sound-loud", labelKey: "tts.title" },
+// Six seats on the ring. The five features js/featureList.js reserves for it
+// plus the way into the full panel: more than that and the arc between buttons
+// closes up to where they merge.
+const ITEMS = RING_FEATURES.concat([
     { key: "__more", kind: "more", icon: "sap-icon://menu2", labelKey: "ring.more" }
-];
+]);
 
 // The centre button sits in the bottom-right corner, so a full 360-degree ring
 // is impossible: two thirds of it would be off-screen. The seats take the one

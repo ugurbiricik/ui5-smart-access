@@ -20,7 +20,7 @@ import { buildBigCursorColors } from "./js/bigCursor.js";
 import { registerShortcuts, setShortcutContext, applyRowKeyShortcuts, ensureOpen } from "./js/keyboardShortcuts.js";
 import { SHORTCUT_ROWS } from "./js/shortcutList.js";
 import { attachLauncherBadge } from "./js/launcherBadge.js";
-import { buildUiThemes, setDockOpen } from "./js/uiTheme.js";
+import { buildUiThemes, setDockOpen, currentUiTheme, panelWidthFor } from "./js/uiTheme.js";
 import { refreshDockRail, setDockRailSuppressed, syncDockRail } from "./js/dockRail.js";
 import { refreshRadialRing, setRadialRingSuppressed, syncRadialRing } from "./js/radialRing.js";
 import { launchAnchor } from "./js/launchAnchor.js";
@@ -214,6 +214,10 @@ const openPanel = async (controller, oSource) => {
     attachLauncherBadge(oSource);
 
     const oPopover = await ensurePopoverLoaded(hostFor(controller));
+
+    // The docked skin needs the content to fill its fixed column instead of
+    // keeping the fragment's own width; every other skin keeps that width.
+    oPopover.setContentWidth(panelWidthFor(currentUiTheme()));
 
     // A skin that brings its own launcher registers it as the anchor; every
     // other skin falls back to the control the host app pressed.

@@ -4,6 +4,8 @@ import { getText } from "./i18nModel.js";
 import { countActiveFeatures, BADGE_PATHS, markLaunchers } from "./launcherBadge.js";
 import { currentUiTheme } from "./uiTheme.js";
 import { setLaunchAnchor } from "./launchAnchor.js";
+import { FEATURES } from "./featureList.js";
+import { watchPageInset, unwatchPageInset, freezePageInset } from "./pageMetrics.js";
 
 // The docked skin's resting state. The popover alone cannot provide it: while
 // the assistant is closed there is no popover in the DOM at all, so the strip
@@ -17,16 +19,11 @@ import { setLaunchAnchor } from "./launchAnchor.js";
 
 const ROOT_ID = "sa-dock-rail";
 
-// A rail entry either flips a feature where it stands, or opens the panel on
-// that feature's page. Only the toggles the controller can drive without a
-// rendered panel are "toggle"; everything else needs its detail page.
-const ITEMS = [
-    { key: "font", kind: "page", icon: "sap-icon://text", labelKey: "fontSize.title" },
-    { key: "contrast", kind: "page", icon: "sap-icon://paint-bucket", labelKey: "contrastMode.title" },
-    { key: "nightMode", kind: "toggle", icon: "sap-icon://dark-mode", labelKey: "nightMode.title", path: "/nightModeActive" },
-    { key: "colorBlindness", kind: "page", icon: "sap-icon://palette", labelKey: "colorBlindness.title" },
-    { key: "tts", kind: "page", icon: "sap-icon://sound-loud", labelKey: "tts.title" }
-];
+// The rail carries every feature, not a selection of them. A docked skin is
+// meant to replace the panel for everything a single press can do, so a rail
+// that showed five of eleven left the other six reachable only through the
+// panel it was supposed to save you from opening.
+const ITEMS = FEATURES;
 
 let handlers = { openPanel: null, toggleFeature: null };
 let rootEl = null;
@@ -131,6 +128,7 @@ export const syncDockRail = () => {
 export const unmountDockRail = () => {
     if (!rootEl) return;
     setLaunchAnchor(null);
+    unwatchPageInset();
     rootEl.remove();
     rootEl = null;
 };
@@ -142,6 +140,9 @@ export const mountDockRail = () => {
     // The host's button is hidden in this skin, so the strip is what the panel
     // opens by.
     setLaunchAnchor(rootEl.querySelector(".saDockStrip"));
+    // Both the strip and the panel sit inside the page's own scrollbar rather
+    // than on top of it; this is what measures how far in that is.
+    watchPageInset();
     if (!boundModel) {
         boundModel = true;
         BADGE_PATHS.forEach((p) => oSettingsModel.bindProperty("/" + p).attachChange(syncDockRail));
@@ -151,7 +152,11 @@ export const mountDockRail = () => {
 
 // While the panel is open the rail would sit on top of it, so it steps aside.
 export const setDockRailSuppressed = (suppressed) => {
-    if (rootEl) rootEl.classList.toggle("saDockAway", !!suppressed);
+    if (!rootEl) return;
+    rootEl.classList.toggle("saDockAway", !!suppressed);
+    // The open panel pushes the page aside, which takes the page's scrollbar
+    // off the window edge; the inset has to keep the value it had just before.
+    freezePageInset(!!suppressed);
 };
 
 // Single entry point: mounts the rail for the docked skin and removes it for

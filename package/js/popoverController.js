@@ -69,7 +69,7 @@ import { isDetailAtDefault } from "./detailDefaults.js";
 import { resetAll } from "./resetAll.js";
 import { BADGE_PATHS, countActiveFeatures } from "./launcherBadge.js";
 import { getText } from "./i18nModel.js";
-import { applyUiTheme, setDockOpen } from "./uiTheme.js";
+import { applyUiTheme, setDockOpen, panelWidthFor } from "./uiTheme.js";
 import { refreshDockRail, setDockRailSuppressed } from "./dockRail.js";
 import { refreshRadialRing, setRadialRingSuppressed } from "./radialRing.js";
 import { refreshScrollHint } from "./scrollHint.js";
@@ -219,7 +219,12 @@ export const popoverInternalController = {
         const item = oEvent.getParameter("listItem");
         const key = item && item.data("theme");
         if (!key) return;
-        oSettingsModel.setProperty("/uiTheme", applyUiTheme(key));
+        const applied = applyUiTheme(key);
+        oSettingsModel.setProperty("/uiTheme", applied);
+        // The panel is open and stays open across the switch, so the content
+        // width has to follow the skin on the spot - otherwise the dock keeps
+        // the floating card's width inside its column and clips it.
+        if (this._oPopover) this._oPopover.setContentWidth(panelWidthFor(applied));
         // The popover is open right now, so the dock marker has to follow the
         // switch immediately - otherwise the page stays pushed aside after
         // leaving the dock skin, or fails to make room when entering it.
