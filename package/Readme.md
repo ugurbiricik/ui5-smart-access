@@ -50,7 +50,10 @@ server:
 
 ## Usage
 
-In the controller of the view that hosts the launcher button:
+One call in the controller of any view that is always on screen. The library
+mounts its own launcher, re-applies saved preferences on load and enables the
+`Alt+Shift+<key>` shortcuts — there is no button to add and no press handler to
+write:
 
 ```js
 sap.ui.define([
@@ -60,25 +63,70 @@ sap.ui.define([
   "use strict";
   return Controller.extend("my.app.controller.Main", {
     onInit: function () {
-      // Re-apply saved prefs + enable Alt+Shift shortcuts; pass the launcher control.
-      SmartAccess.initAccessibility(this, this.byId("accessBtn"));
-    },
-    onOpenAccessibility: function (oEvent) {
-      SmartAccess.openAccessPopover(this, oEvent);
+      SmartAccess.initAccessibility(this);
     }
   });
 });
+```
+
+Where that button goes is configurable:
+
+```js
+SmartAccess.initAccessibility(this, {
+  corner: "bottom-right",   // top-right (default) | top-left | bottom-right | bottom-left
+  offset: "2rem",           // distance from both edges of that corner
+  zIndex: 1500              // only if the app has its own fixed overlays
+});
+```
+
+TypeScript is identical — `import { initAccessibility } from "ui5-smart-access"`;
+types ship via `index.d.ts`.
+
+### Bringing your own button
+
+Pass a control instead of the options object and the library mounts nothing: the
+button is yours, in your shell bar or wherever you want it, with your icon.
+
+```js
+onInit: function () {
+  SmartAccess.initAccessibility(this, this.byId("accessBtn"));
+},
+onOpenAccessibility: function (oEvent) {
+  SmartAccess.openAccessPopover(this, oEvent);
+}
 ```
 
 ```xml
 <Button id="accessBtn" icon="sap-icon://accessibility" press=".onOpenAccessibility" />
 ```
 
-TypeScript is identical — `import { openAccessPopover, initAccessibility } from "ui5-smart-access"`;
-types ship via `index.d.ts`. `openAccessPopover` is `async`, so call it as
-`void openAccessPopover(this, oEvent)` if ESLint flags floating promises.
-`initAccessibility` is optional but recommended: without it, saved preferences
-re-apply and the keyboard shortcuts activate only after the first open.
+`openAccessPopover` is `async`, so call it as `void openAccessPopover(this, oEvent)`
+if ESLint flags floating promises. The panel is positioned against whichever
+button it is given, and opens above it when there is no room below — a launcher
+in a bottom corner works as well as one at the top.
+
+### Script embed (no code change)
+
+For an app whose source you would rather not touch, the package also ships a
+drop-in. Serve the unpacked package from somewhere the page can reach it and add
+one tag to `index.html`:
+
+```html
+<script src="/ui5-smart-access/embed.js" data-corner="bottom-right"></script>
+```
+
+That is the whole integration: no import, no controller change, no build step.
+`embed.js` waits for the UI5 runtime the page already has, points the loader at
+the folder it was served from and starts the assistant there. The same three
+options are available as `data-corner`, `data-offset` and `data-z-index`.
+
+The tag may sit before or after the UI5 bootstrap. It needs SAPUI5 1.58 or newer
+(for `sap.ui.loader`), and it always mounts the library's own launcher — placing
+your own button is a code change, which is the case the embed exists to avoid.
+
+Run `npm run build` once before publishing or copying the package: the embed
+loads `dist/ui5-smart-access.js`, the AMD build UI5's loader can read, and that
+file is generated rather than checked in.
 
 ### Launcher badge
 
@@ -87,8 +135,8 @@ corner (hidden when nothing is active) and its accessible name is extended to
 e.g. "Barrierefreiheits-Assistent öffnen, 3 Funktionen aktiv" /
 "Open accessibility assistant, 3 features active". The badge follows the SAP theme
 (`--sapContent_Badge*`, incl. high-contrast themes) and updates live. It is attached
-to the control passed to `initAccessibility` (or the button that opened the popover);
-for an `sap.m.Button` it sits on the inner round/rect shape, so keep that element
+to the launcher — the library's own, or the control passed to `initAccessibility`.
+For an `sap.m.Button` it sits on the inner round/rect shape, so keep that element
 free of `overflow: hidden` overrides.
 
 ### Profiles
@@ -142,10 +190,21 @@ cf deploy mta_archives/<app>_<version>.mtar -f
 ## API
 
 ```ts
-// Opens the assistant, anchored to the event source. Resolves to the sap.m.ResponsivePopover.
-openAccessPopover(controller: Controller, oEvent: Event): Promise<unknown>;
-// Recommended onInit entry point: re-applies saved prefs + registers Alt+Shift shortcuts.
+// The entry point. Mounts the launcher, re-applies saved preferences and
+// registers the Alt+Shift shortcuts. Call once from onInit.
+initAccessibility(controller: Controller): void;
+initAccessibility(controller: Controller, options: LauncherOptions): void;
 initAccessibility(controller: Controller, oTrigger: Control): void;
+
+// Only needed when the app places the launcher itself: opens the assistant
+// anchored to the event source. Resolves to the sap.m.ResponsivePopover.
+openAccessPopover(controller: Controller, oEvent: Event): Promise<unknown>;
+
+interface LauncherOptions {
+  corner?: "top-right" | "top-left" | "bottom-right" | "bottom-left";  // default top-right
+  offset?: string;        // CSS length, default 20px
+  zIndex?: number | string;  // default 98
+}
 ```
 
 ## Layout
@@ -199,18 +258,24 @@ UI Theme Designer are followed automatically, with no per-theme override.
 | `--sa-control-bg`, `--sa-control-hover`, `--sa-control-text`, `--sa-control-line` | `sapButton_Neutral_*`, `sapButton_Lite_BorderColor` | stepper buttons, selects |
 | `--sa-emph-*`, `--sa-selected-*`, `--sa-danger-*` | `sapButton_Emphasized_*`, `sapButton_Selected_*`, `sapButton_Reject_*` | primary action, selected chip, Reset All |
 | `--sa-track*`, `--sa-switch-*`, `--sa-field-*` | `sapSlider_*`, `sapButton_Track_*`/`Handle_*`, `sapField_*` | sliders, switches, hex input |
-| `--sa-focus`, `--sa-scroll*`, `--sa-shadow*` | `sapContent_FocusColor`, `sapScrollBar_*`, `sapContent_Shadow0/2` | focus ring, scrollbar, hint shadow |
+| `--sa-focus`, `--sa-shadow*` | `sapContent_FocusColor`, `sapContent_Shadow0/2` | focus ring, hint shadow |
 
 To restyle the popover without touching the theme, override a token after the
 stylesheet is loaded, e.g. `:root { --sa-accent: #0a6ed1; }`.
 
 ## Develop & publish
 
-- **Link into an app:** `cd package && npm link`, then `cd ../<app> && npm link ui5-smart-access`.
-  `npm link` covers `ui5 serve`; a production build runs a fresh `npm install` that does
-  not follow the link, so to test current code through a build use
-  `npm pack` + a `"ui5-smart-access": "file:...tgz"` dependency.
-- **Publish:** bump `version` in `package.json`, then from `package/` run `npm publish`
+- **Try current code in an app:** do NOT use `npm link`. With `@ui5/cli` 4.x a symlinked
+  package is treated as a UI5 project and `ui5 serve` refuses to start it (`Failed to
+  create a UI5 project from module ui5-smart-access`), because the package has no
+  `ui5.yaml`. Copy the files into the app's `node_modules/ui5-smart-access/` instead,
+  then clear `.ui5-tooling-modules/` and restart the server. To test through a
+  production build, use `npm pack` + a `"ui5-smart-access": "file:...tgz"` dependency.
+- **Build:** `npm run build` writes `dist/ui5-smart-access.js`, the AMD bundle the
+  script embed loads. It is generated, not checked in, and `prepublishOnly` runs it
+  for you.
+- **Publish:** bump `version` in `package.json` (and `CSS_VERSION` in `js/cssLoader.js`,
+  which cache-busts the stylesheet), then from `package/` run `npm publish`
   (authenticate once with `npm login` or an access token). `files` limits the tarball to
   the runtime files + this README — verify with `npm pack --dry-run`.
 

@@ -34,16 +34,35 @@ const DETAIL_KEY_BY_PANEL = Object.fromEntries(
 
 const detailOpenFor = (key) => isOpen() && popoverInternalController.getCurrentPageKey() === key;
 
+// Longest we will wait for the opening animation before letting the caller
+// carry on regardless. Comfortably past UI5's own open transition.
+const OPEN_TIMEOUT_MS = 1500;
+
 // Resolves once the popover is open, opening it first if needed. Resolves to
 // null when there is no controller/anchor to open by (init never ran).
-const ensureOpen = () => {
+export const ensureOpen = () => {
     if (isOpen()) return Promise.resolve(popoverInternalController._oPopover);
     if (!_openFn || !_controller || !_trigger) return Promise.resolve(null);
     return Promise.resolve(_openFn(_controller, _trigger)).then((oPop) => {
         if (!oPop) return null;
-        if (oPop.isOpen && oPop.isOpen()) return oPop;
+        // isOpen() cannot be the gate here: UI5 reports a popover as open from
+        // the first frame of its opening animation. Navigating inside that
+        // window swaps out the page the popup is still positioning against and
+        // UI5 closes the popover again - from the outside the panel flashes and
+        // disappears, as if the button did nothing. afterOpen is the first
+        // moment the panel is really there. openBy has just been called when we
+        // get here, so the event is still ahead of us; the timeout is only a
+        // safety net so a caller can never be left waiting forever if some
+        // future skin manages to suppress the open altogether.
         return new Promise((resolve) => {
-            oPop.attachEventOnce("afterOpen", () => resolve(oPop));
+            let settled = false;
+            const finish = () => {
+                if (settled) return;
+                settled = true;
+                resolve(oPop);
+            };
+            oPop.attachEventOnce("afterOpen", finish);
+            setTimeout(finish, OPEN_TIMEOUT_MS);
         });
     });
 };

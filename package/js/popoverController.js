@@ -69,6 +69,10 @@ import { isDetailAtDefault } from "./detailDefaults.js";
 import { resetAll } from "./resetAll.js";
 import { BADGE_PATHS, countActiveFeatures } from "./launcherBadge.js";
 import { getText } from "./i18nModel.js";
+import { applyUiTheme, setDockOpen } from "./uiTheme.js";
+import { refreshDockRail, setDockRailSuppressed } from "./dockRail.js";
+import { refreshRadialRing, setRadialRingSuppressed } from "./radialRing.js";
+import { refreshScrollHint } from "./scrollHint.js";
 import { hideHint } from "./hoverHints.js";
 import { shortcutKeys } from "./shortcutList.js";
 import {
@@ -164,7 +168,8 @@ export const DETAIL_PAGES = {
 };
 
 export const INFO_PAGES = {
-    shortcuts: { pageId: "saPageShortcuts", titleKey: "shortcuts.title", returnFocusId: "shortcutsButton" }
+    shortcuts: { pageId: "saPageShortcuts", titleKey: "shortcuts.title", returnFocusId: "shortcutsButton" },
+    theme: { pageId: "saPageTheme", titleKey: "theme.title", returnFocusId: "themeButton" }
 };
 
 const navPageFor = (key) => DETAIL_PAGES[key] || INFO_PAGES[key] || null;
@@ -205,14 +210,48 @@ export const popoverInternalController = {
     onNavToDetail(oEvent) {
         this.navToDetail(oEvent.getSource().data("page"));
     },
+    onShowThemes() {
+        this.navToDetail("theme");
+    },
+    // The skin is cosmetic, so it applies straight away and the user stays on
+    // the page to compare - no confirm step, no reopen.
+    onThemeSelect(oEvent) {
+        const item = oEvent.getParameter("listItem");
+        const key = item && item.data("theme");
+        if (!key) return;
+        oSettingsModel.setProperty("/uiTheme", applyUiTheme(key));
+        // The popover is open right now, so the dock marker has to follow the
+        // switch immediately - otherwise the page stays pushed aside after
+        // leaving the dock skin, or fails to make room when entering it.
+        setDockOpen(true);
+        // Mount or drop the edge rail for the skin just chosen, and keep it out
+        // of the way while the panel it belongs to is still open.
+        refreshDockRail();
+        setDockRailSuppressed(true);
+        refreshRadialRing();
+        setRadialRingSuppressed(true);
+        saveCurrentSettings();
+    },
     onShowShortcuts() {
         this.navToDetail("shortcuts");
     },
+    fmtI18n(key) {
+        return key ? getText(key) : "";
+    },
     fmtShortcutTitle(titleKey) {
-        return titleKey ? getText(titleKey) : "";
+        return this.fmtI18n(titleKey);
     },
     fmtShortcutKeys(code) {
         return code ? shortcutKeys(code) : "";
+    },
+    // Keeps focus inside the popover while a control that currently has it is
+    // about to be removed from the DOM.
+    _parkFocus() {
+        const dom = this._oPopover && this._oPopover.getDomRef();
+        const active = typeof document !== "undefined" && document.activeElement;
+        if (dom && active && dom.contains(active) && dom !== active) {
+            dom.focus({ preventScroll: true });
+        }
     },
     navToDetail(key) {
         const page = navPageFor(key);
@@ -225,6 +264,11 @@ export const popoverInternalController = {
             const scroller = scrollContainerOf(this._oPopover);
             this._mainScrollTop = scroller ? scroller.scrollTop : 0;
         }
+        // The header buttons hide themselves once navPage changes. If the one
+        // that was just pressed still holds focus when it is removed, the
+        // popover sees focus leave its subtree and closes itself. Park focus on
+        // the popover root first so it never leaves.
+        this._parkFocus();
         if (key === "contrast") this._prepareContrastPage();
         if (key === "font") updateFontPreview();
         this._navOrigin = key;
@@ -256,6 +300,9 @@ export const popoverInternalController = {
         const to = oEvent.getParameter("to");
         const toMain = to === this._byId("saMainPage");
         let target = null;
+        // Each page is a different height and carries a different footer, so
+        // the scroll chevron has to be re-judged after every swap.
+        refreshScrollHint();
         if (toMain) {
             const scroller = scrollContainerOf(this._oPopover);
             if (scroller) scroller.scrollTop = this._mainScrollTop || 0;

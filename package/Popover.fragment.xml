@@ -37,6 +37,15 @@
                         visible="{= ${settings>/navPage} === 'main'}"
                         class="shortcutsButton"
                     />
+                    <Button
+                        id="themeButton"
+                        icon="sap-icon://palette"
+                        type="Transparent"
+                        press=".onShowThemes"
+                        tooltip="{i18n>theme.title}"
+                        visible="{= ${settings>/navPage} === 'main'}"
+                        class="themeButton"
+                    />
                     <Button id="closePopoverButton" icon="sap-icon://decline" type="Transparent" press=".onPopoverClosePress" tooltip="{i18n>aria.close}" class="closePopoverButton"/>
                 </contentRight>
             </Bar>
@@ -84,6 +93,7 @@
                     <core:Fragment fragmentName="ui5-smart-access.fragments.BlueLightFilterPage" type="XML" />
                     <core:Fragment fragmentName="ui5-smart-access.fragments.ContrastModePage" type="XML" />
                     <core:Fragment fragmentName="ui5-smart-access.fragments.ShortcutsHelp" type="XML" />
+                    <core:Fragment fragmentName="ui5-smart-access.fragments.ThemePicker" type="XML" />
                 </NavContainer>
             </VBox>
         </content>

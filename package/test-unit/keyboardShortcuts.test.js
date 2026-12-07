@@ -1,7 +1,20 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import Fragment from "sap/ui/core/Fragment";
-import { registerShortcuts, setShortcutContext } from "../js/keyboardShortcuts.js";
+import { registerShortcuts, setShortcutContext, ensureOpen } from "../js/keyboardShortcuts.js";
 import { popoverInternalController } from "../js/popoverController.js";
+
+// A popover that behaves like UI5's: it reports itself open from the first
+// frame of the opening animation, and only fires afterOpen once that animation
+// has finished. Anything that navigates in between is what ensureOpen exists to
+// prevent.
+const fakePopover = () => {
+    const once = {};
+    return {
+        isOpen: () => true,
+        attachEventOnce: (name, fn) => { once[name] = fn; },
+        finishOpening: () => { if (once.afterOpen) once.afterOpen(); }
+    };
+};
 
 const dispatch = (opts) => {
     const e = new KeyboardEvent("keydown", { cancelable: true, bubbles: true, ...opts });
@@ -29,7 +42,7 @@ describe("keyboardShortcuts — Alt+Shift+A open/close", () => {
     });
 
     it("opens the assistant when it is closed", () => {
-        const oPop = { isOpen: () => true };
+        const oPop = fakePopover();
         const openFn = vi.fn(() => Promise.resolve(oPop));
         const controller = { id: "ctrl" };
         const trigger = { id: "btn" };
@@ -72,7 +85,7 @@ describe("keyboardShortcuts — mapped feature panel", () => {
         };
         Fragment.byId.mockReturnValue(panel);
 
-        const oPop = { isOpen: () => true };
+        const oPop = fakePopover();
         popoverInternalController._oPopover = oPop;      // already open → ensureOpen resolves at once
         popoverInternalController._sFragmentId = "frag";
         const openFn = vi.fn(() => Promise.resolve(oPop));
@@ -88,6 +101,48 @@ describe("keyboardShortcuts — mapped feature panel", () => {
         expect(scrollIntoView).toHaveBeenCalled();
         expect(firePress).toHaveBeenCalledTimes(1);
         vi.useRealTimers();
+    });
+});
+
+describe("keyboardShortcuts — ensureOpen waits for the panel", () => {
+    beforeEach(() => {
+        registerShortcuts();
+        popoverInternalController._oPopover = null;
+        popoverInternalController._sFragmentId = undefined;
+    });
+
+    // UI5 reports a popover as open while it is still animating open, so
+    // isOpen() cannot be the gate: a caller that navigates in that window swaps
+    // out the page the popup is still positioning against and UI5 closes the
+    // popover again. Callers must not be released until afterOpen.
+    it("does not resolve while the popover is still opening", async () => {
+        const oPop = fakePopover();
+        setShortcutContext(vi.fn(() => Promise.resolve(oPop)), {}, {});
+
+        let resolved = false;
+        const pending = ensureOpen().then((p) => { resolved = true; return p; });
+
+        await Promise.resolve();
+        await Promise.resolve();
+        expect(resolved).toBe(false);
+
+        oPop.finishOpening();
+        await expect(pending).resolves.toBe(oPop);
+    });
+
+    // An already-open panel has no afterOpen ahead of it, so waiting for one
+    // would hang every caller.
+    it("resolves at once when the panel is already open", async () => {
+        const oPop = fakePopover();
+        popoverInternalController._oPopover = oPop;
+        setShortcutContext(vi.fn(), {}, {});
+
+        await expect(ensureOpen()).resolves.toBe(oPop);
+    });
+
+    it("resolves to null when init never ran", async () => {
+        setShortcutContext(null, null, null);
+        await expect(ensureOpen()).resolves.toBe(null);
     });
 });
 

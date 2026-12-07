@@ -8,6 +8,7 @@ import { applyCustomContrast, getContrastRatio } from "./contrast.js";
 import { applyHighContrastTheme } from "./highContrastTheme.js";
 import { buildContrastColors, buildContrastSchemes } from "./contrastSwatches.js";
 import { applyTextSpacing } from "./textSpacing.js";
+import { applyUiTheme, normalizeUiTheme } from "./uiTheme.js";
 import { setBigCursor, setBigCursorCustom, buildBigCursorColors } from "./bigCursor.js";
 import { enableHighlightLinks } from "./highlightLinks.js";
 import { enableStopAnimations } from "./stopAnimations.js";
@@ -34,6 +35,7 @@ export const PERSISTED_KEYS = [
     "typoZoom", "typoFontSize", "typoLineHeight", "typoWordSpacing",
     "typoLetterSpacing", "typoAlign",
     "textSpacingLevel",
+    "uiTheme",
     "profileId", "profileSnapshot"
 ];
 
@@ -111,6 +113,11 @@ export const oSettingsModel = new JSONModel({
     contrastInfo: "",
     contrastInfoState: "None",
 
+    // The assistant's own skin: horizon | glass | dock | radial.
+    // Purely cosmetic - no feature reads it.
+    uiTheme: normalizeUiTheme(savedSettings.uiTheme),
+    uiThemes: [],
+
     // Text spacing (WCAG 1.4.12): none | light | moderate | heavy
     textSpacingLevel: savedSettings.textSpacingLevel ?? "none",
     textSpacingExpanded: false,
@@ -153,6 +160,10 @@ export const clearAllPrefs = () => clearPrefs();
 // blue-light filter, night mode) at popover init so the app state matches
 // what the user had last time.
 export const restoreSavedState = () => {
+    // Skin first: it only writes an attribute, and doing it before the
+    // feature filters avoids a flash of the default look on reload.
+    applyUiTheme(oSettingsModel.getProperty("/uiTheme"));
+
     // Font panel (typography) — re-apply saved values.
     setTypoZoom(oSettingsModel.getProperty("/typoZoom"));
     setTypoFontSize(oSettingsModel.getProperty("/typoFontSize"));

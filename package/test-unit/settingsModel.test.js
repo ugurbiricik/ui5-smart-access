@@ -168,6 +168,7 @@ describe("settingsModel — PERSISTED_KEYS", () => {
             "typoZoom", "typoFontSize", "typoLineHeight", "typoWordSpacing",
             "typoLetterSpacing", "typoAlign",
             "textSpacingLevel",
+            "uiTheme",
             "profileId", "profileSnapshot"
         ]);
     });

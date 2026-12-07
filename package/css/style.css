@@ -25,8 +25,6 @@
   --sa-track: var(--sapSlider_Background, #d5dadd);
   --sa-track-line: var(--sapSlider_BorderColor, #d5dadd);
   --sa-track-fill: var(--sapSlider_Selected_Background, #0064d9);
-  --sa-scroll: var(--sapScrollBar_FaceColor, #7b91a8);
-  --sa-scroll-hover: var(--sapScrollBar_Hover_FaceColor, #5b728b);
   --sa-focus: var(--sapContent_FocusColor, #0032a5);
   --sa-shadow-s: var(--sapContent_Shadow0, 0 0 0.125rem 0 rgba(34, 53, 72, 0.2), 0 0.125rem 0.25rem 0 rgba(34, 53, 72, 0.2));
   --sa-shadow: var(--sapContent_Shadow2, 0 0 0 0.0625rem rgba(34, 53, 72, 0.48), 0 0.625rem 1.875rem 0 rgba(34, 53, 72, 0.25));
@@ -38,10 +36,84 @@
   --sa-hcw-text: #000000;
   --sa-hcb-bg: #000000;
   --sa-hcb-text: #ffffff;
+  /* Geometry of the launcher the library mounts itself. Not colours, so there
+     is no theme parameter to bind them to; an app overrides them per page
+     through initAccessibility's `corner`, `offset` and `zIndex` options. */
+  --sa-launcher-size: 56px;
+  --sa-launcher-offset: 20px;
+  --sa-launcher-z: 98;
+
   --sa-badge-bg: var(--sapContent_BadgeBackground, #d04343);
   --sa-badge-text: var(--sapContent_BadgeTextColor, #ffffff);
   --sa-badge-line: var(--sapContent_BadgeBorderColor, #ffffff);
   --sa-spectrum: linear-gradient(90deg, #e53935, #fb8c00, #fdd835, #43a047, #00acc1, #1e88e5, #8e24aa);
+
+  /* ── Skin palettes. Fixed by design, NOT theme-derived: a skin is a
+     deliberate look, so it must not shift with the host app's SAP theme.
+     The skin selectors below only re-point the base tokens to these. ── */
+  --sa-skin-radius: 14px;
+  --sa-hint-bottom: 56px;
+  --sa-skin-on-emph: #ffffff;
+
+  --sa-glass-bg: rgba(18, 15, 43, 0.82);
+  --sa-glass-text: #f3f1ff;
+  --sa-glass-text-2: #b3abdf;
+  --sa-glass-accent: #8ef5d6;
+  --sa-glass-line: rgba(255, 255, 255, 0.14);
+  --sa-glass-surface: rgba(255, 255, 255, 0.07);
+  --sa-glass-hover: rgba(255, 255, 255, 0.13);
+  --sa-glass-active: rgba(123, 92, 255, 0.3);
+  --sa-glass-active-line: #a992ff;
+  --sa-glass-sel: rgba(89, 240, 200, 0.18);
+  --sa-glass-sel-line: rgba(142, 245, 214, 0.6);
+  --sa-glass-emph: #7b5cff;
+  --sa-glass-emph-hover: #6b4aff;
+  --sa-glass-track: rgba(255, 255, 255, 0.18);
+  --sa-glass-aurora: radial-gradient(58% 36% at 16% 10%, rgba(123, 92, 255, 0.55), transparent 70%), radial-gradient(52% 32% at 88% 90%, rgba(0, 194, 178, 0.4), transparent 72%);
+  --sa-glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --sa-glass-solid: #120f2b;
+  --sa-glass-row: rgba(255, 255, 255, 0.06);
+  --sa-glass-row-line: rgba(255, 255, 255, 0.1);
+  --sa-glass-panel-line: rgba(255, 255, 255, 0.16);
+  --sa-glass-switch-on: #8d74ff;
+  --sa-glass-switch-glow: rgba(141, 116, 255, 0.7);
+
+  --sa-dock-bg: #131a2b;
+  --sa-dock-surface: #1a2235;
+  --sa-dock-text: #eef2ff;
+  --sa-dock-text-2: #9aa7c0;
+  --sa-dock-accent: #7fd8ff;
+  --sa-dock-line: #27304a;
+  --sa-dock-hover: #1e2740;
+  --sa-dock-active: #22305a;
+  --sa-dock-emph: #2d6cf6;
+  --sa-dock-emph-hover: #1f5be0;
+  --sa-dock-track: #273150;
+  --sa-dock-strip: linear-gradient(180deg, #0a6ed1, #36c5a0);
+  --sa-dock-rail-shadow: rgba(0, 0, 0, 0.4);
+
+  --sa-ring-bg: #1d1715;
+  --sa-ring-surface: #262018;
+  --sa-ring-text: #ffd9c2;
+  --sa-ring-text-2: #9b8e87;
+  --sa-ring-accent: #ff8a4c;
+  --sa-ring-line: #403430;
+  --sa-ring-on-accent: #1d1715;
+  --sa-ring-glow: rgba(255, 138, 76, 0.45);
+  --sa-ring-shadow: rgba(0, 0, 0, 0.55);
+  /* Per-seat geometry, overwritten on each ring button by
+     js/radialRing.js. Declared here so the stylesheet never references a
+     token that does not exist; the values are the folded-in resting state. */
+  --sa-ring-x: 0px;
+  --sa-ring-y: 0px;
+  --sa-ring-delay: 0ms;
+  --sa-dock-shadow: -14px 0 36px rgba(0, 0, 0, 0.45);
+
+  --sa-swatch-horizon: linear-gradient(135deg, #ffffff 0 50%, #0064d9 50% 100%);
+  --sa-swatch-glass: radial-gradient(60px 60px at 25% 20%, #7b5cff, #120f2b 70%);
+  --sa-swatch-dock: linear-gradient(90deg, #f7f8fa 0 62%, #131a2b 62% 100%);
+  --sa-swatch-radial-bg: #1d1715;
+  --sa-swatch-radial-ring: #ff8a4c;
 }
 
 /* ── Read-aloud highlight (GLOBAL — applied to host-page blocks while the
@@ -70,7 +142,7 @@
 
 /* ── Popover shell ── */
 .abicsAccessibilityPopover {
-  border-radius: 14px !important;
+  border-radius: var(--sa-skin-radius) !important;
 }
 
 /* Isolate popover text from global font-size changes */
@@ -88,49 +160,27 @@
 }
 
 .abicsAccessibilityPopover .sapMPopoverWrapper {
-  border-radius: 14px;
+  border-radius: var(--sa-skin-radius);
 }
 
 .abicsAccessibilityPopover .sapMPopoverScroll,
 .abicsAccessibilityPopover .sapMPopoverCont {
   background-color: var(--sa-bg);
   overflow-x: clip !important;
-  /* Firefox (no ::-webkit-scrollbar support): thin bar + subtle blue thumb.
-     UI5's Horizon theme sets `scrollbar-color` here, so we override it. */
-  scrollbar-width: thin;
-  scrollbar-color: var(--sa-scroll) transparent;
+  /* No scrollbar, in any skin. A hairline bar is the one piece of chrome that
+     cannot be skinned convincingly - it reads as the host browser, not as the
+     assistant. The panel shows a bouncing double chevron instead, driven by
+     js/scrollHint.js. Scrolling itself is untouched: wheel, trackpad, arrow
+     keys, Page Up/Down and the chevron all still work, so nothing becomes
+     unreachable by hiding the bar. */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
-/* Chromium & Safari support the legacy pseudo-elements, which give a slimmer
-   6px rounded overlay bar than `scrollbar-width: thin` allows. Reset the
-   standard props to `auto` THERE so the pseudo-elements are honoured — a
-   non-auto `scrollbar-color` makes those browsers ignore ::-webkit-scrollbar. */
-@supports selector(::-webkit-scrollbar) {
-  .abicsAccessibilityPopover .sapMPopoverScroll,
-  .abicsAccessibilityPopover .sapMPopoverCont {
-    scrollbar-width: auto !important;
-    scrollbar-color: auto !important;
-  }
-}
-/* Slim, elegant scrollbar (scoped to our popover + flyout; host app untouched). */
 .abicsAccessibilityPopover .sapMPopoverScroll::-webkit-scrollbar,
 .abicsAccessibilityPopover .sapMPopoverCont::-webkit-scrollbar {
-  width: 6px !important;
-  height: 6px !important;
-}
-.abicsAccessibilityPopover .sapMPopoverScroll::-webkit-scrollbar-track,
-.abicsAccessibilityPopover .sapMPopoverCont::-webkit-scrollbar-track {
-  background: transparent !important;
-  margin: 6px 0 !important;
-}
-.abicsAccessibilityPopover .sapMPopoverScroll::-webkit-scrollbar-thumb,
-.abicsAccessibilityPopover .sapMPopoverCont::-webkit-scrollbar-thumb {
-  background-color: var(--sa-scroll) !important;
-  border-radius: 8px !important;
-}
-.abicsAccessibilityPopover .sapMPopoverScroll::-webkit-scrollbar-thumb:hover,
-.abicsAccessibilityPopover .sapMPopoverCont::-webkit-scrollbar-thumb:hover {
-  background-color: var(--sa-scroll-hover) !important;
+  width: 0;
+  height: 0;
 }
 
 .abicsAccessibilityPopover.sapMPopover {
@@ -1562,4 +1612,826 @@ html:not([class*="_hc"]) .abicsAccessibilityPopover .saSegControl .sapMSegBBtnIn
   background: transparent !important;
   box-shadow: none !important;
   border-radius: 8px;
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   SKINS — how the assistant looks. js/uiTheme.js sets html[data-sa-skin].
+   "horizon" sets no attribute: it is the stock SAP look and needs no rules.
+
+   A skin only RE-POINTS the base --sa-* tokens at a fixed palette declared
+   in :root. The existing rules do the painting, so a skin needs almost no
+   declarations of its own and adds no !important — except for the dock,
+   whose geometry has to beat the top/left UI5 writes inline.
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ── Skin picker page ── */
+.abicsAccessibilityPopover .saThemeIntro {
+  display: block;
+  margin-bottom: 10px;
+}
+
+.abicsAccessibilityPopover .saThemeRow {
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.abicsAccessibilityPopover .saThemeSwatch {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--sa-line);
+  overflow: hidden;
+}
+
+.abicsAccessibilityPopover .saThemeSwatch[data-swatch="horizon"] {
+  background: var(--sa-swatch-horizon);
+}
+
+.abicsAccessibilityPopover .saThemeSwatch[data-swatch="glass"] {
+  background: var(--sa-swatch-glass);
+}
+
+.abicsAccessibilityPopover .saThemeSwatch[data-swatch="dock"] {
+  background: var(--sa-swatch-dock);
+}
+
+.abicsAccessibilityPopover .saThemeSwatch[data-swatch="radial"] {
+  background: var(--sa-swatch-radial-bg);
+  position: relative;
+}
+
+.abicsAccessibilityPopover .saThemeSwatch[data-swatch="radial"]::after {
+  content: "";
+  position: absolute;
+  inset: 11px;
+  border-radius: 50%;
+  border: 3px solid var(--sa-swatch-radial-ring);
+}
+
+.abicsAccessibilityPopover .saThemeTitle {
+  font-weight: 600;
+}
+
+.abicsAccessibilityPopover .saThemeDesc {
+  color: var(--sa-text-2);
+  margin-top: 2px;
+}
+
+/* UI5 draws the button focus ring as a border on .sapMBtnInner::before, using
+   the theme's own focus colour - a dark blue. On a dark skin that ring all but
+   vanishes against the panel, so every skin re-points it to its own focus
+   token. The bare [data-sa-skin] matches any skin but not Horizon, which
+   removes the attribute and keeps the stock SAP ring on the stock SAP look. */
+html[data-sa-skin] .abicsAccessibilityPopover .sapMBtnInner::before,
+html[data-sa-skin] .abicsAccessibilityPopover .sapMBtn:focus .sapMBtnInner::before {
+  border-color: var(--sa-focus);
+}
+
+/* ── Scroll hint: the double chevron that stands in for the scrollbar ──
+   Positioned against the popover, not the scroll container, so it stays put
+   while the content moves underneath it. --sa-hint-bottom is written by
+   js/scrollHint.js and clears whichever footer the current page shows. */
+.abicsAccessibilityPopover .saScrollHint {
+  position: absolute;
+  left: 50%;
+  bottom: var(--sa-hint-bottom, 56px);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 34px;
+  height: 26px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-50%);
+  transition: opacity 0.2s ease, visibility 0.2s;
+}
+
+.abicsAccessibilityPopover .saScrollHint.saScrollHintOn {
+  opacity: 1;
+  visibility: visible;
+  animation: saScrollHintBob 1.6s ease-in-out infinite;
+}
+
+.abicsAccessibilityPopover .saScrollHint:hover {
+  background: var(--sa-row-hover);
+}
+
+.abicsAccessibilityPopover .saScrollHint:focus-visible {
+  outline: 2px solid var(--sa-focus);
+  outline-offset: 2px;
+}
+
+/* Each arrow is the bottom-right corner of a square, turned 45 degrees. */
+.abicsAccessibilityPopover .saScrollHint .saScrollHintArrow {
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--sa-accent);
+  border-bottom: 2px solid var(--sa-accent);
+  transform: rotate(45deg);
+}
+
+.abicsAccessibilityPopover .saScrollHint .saScrollHintArrow:last-child {
+  opacity: 0.55;
+  margin-top: -5px;
+}
+
+/* The bob keeps the translateX that centres the button, or the animation would
+   snap it back to the left edge on every frame. */
+@keyframes saScrollHintBob {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, 4px); }
+}
+
+/* Motion sensitivity (WCAG 2.3.3): the hint still appears, it just holds
+   still. The assistant's own "stop animations" switch does the same thing
+   globally, so the two agree. */
+@media (prefers-reduced-motion: reduce) {
+  .abicsAccessibilityPopover .saScrollHint.saScrollHintOn {
+    animation: none;
+  }
+}
+
+/* ════════════════════ GLAS ════════════════════ */
+
+html[data-sa-skin="glass"] {
+  --sa-bg: var(--sa-glass-bg);
+  --sa-text: var(--sa-glass-text);
+  --sa-text-2: var(--sa-glass-text-2);
+  --sa-accent: var(--sa-glass-accent);
+  --sa-line: var(--sa-glass-line);
+  --sa-header-bg: var(--sa-glass-bg);
+  --sa-header-text: var(--sa-glass-text);
+  --sa-header-line: var(--sa-glass-line);
+  --sa-row-hover: var(--sa-glass-hover);
+  --sa-row-active: var(--sa-glass-active);
+  --sa-row-active-line: var(--sa-glass-active-line);
+  --sa-control-bg: var(--sa-glass-surface);
+  --sa-control-hover: var(--sa-glass-hover);
+  --sa-control-text: var(--sa-glass-accent);
+  --sa-control-line: var(--sa-glass-line);
+  --sa-selected-bg: var(--sa-glass-sel);
+  --sa-selected-line: var(--sa-glass-sel-line);
+  --sa-emph-bg: var(--sa-glass-emph);
+  --sa-emph-hover: var(--sa-glass-emph-hover);
+  --sa-emph-text: var(--sa-skin-on-emph);
+  --sa-emph-line: var(--sa-glass-emph);
+  --sa-field-bg: var(--sa-glass-surface);
+  --sa-field-line: var(--sa-glass-line);
+  --sa-track: var(--sa-glass-track);
+  --sa-track-line: var(--sa-glass-track);
+  --sa-track-fill: var(--sa-glass-accent);
+  --sa-focus: var(--sa-glass-accent);
+  --sa-shadow: var(--sa-glass-shadow);
+  --sa-skin-radius: 22px;
+}
+
+/* .sapMPopover is carried for specificity, not for matching: the SAP theme
+   styles the shell through three-class selectors such as
+   .sapMPopover.sapMPopoverWithBar.sapMPopoverWithoutSubHeader, which
+   outrank an attribute plus one class and would keep the stock radius. */
+html[data-sa-skin="glass"] .abicsAccessibilityPopover.sapMPopover {
+
+  /* UI5 paints .sapMPopover itself, so the shell needs the token applied
+     here as well as on the inner content area. */
+  background: var(--sa-bg);
+  color: var(--sa-text);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  backdrop-filter: blur(22px) saturate(1.3);
+  border: 1px solid var(--sa-glass-panel-line);
+  /* The aurora below bleeds 30% past each side so its blur has room to fade.
+     "hidden" would clip it but also turns the popover into a scroll container,
+     and the browser then scrolls that bleed into view - the whole panel slides
+     sideways by exactly the overspill. "clip" clips without ever scrolling;
+     "hidden" stays first as the fallback for browsers that lack it. */
+  overflow: hidden;
+  overflow: clip;
+}
+
+/* The shell already paints the glass; the scroll surfaces inside it must stay
+   transparent or their two translucent layers sit on top of the aurora and
+   flatten it back to a plain dark panel. */
+html[data-sa-skin="glass"] .abicsAccessibilityPopover .sapMPopoverCont,
+html[data-sa-skin="glass"] .abicsAccessibilityPopover .sapMPopoverScroll {
+  background-color: transparent;
+}
+
+/* The aurora: inside the panel, behind the content, clipped by its radius. */
+html[data-sa-skin="glass"] .abicsAccessibilityPopover::before {
+  content: "";
+  position: absolute;
+  /* Covers the whole shell. The earlier -40% top offset pushed four fifths of
+     the gradient above the panel, which is why only a faint smudge reached the
+     header. The bleed to the sides gives the blur room to fade out. */
+  inset: 0 -20%;
+  background: var(--sa-glass-aurora);
+  filter: blur(60px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+html[data-sa-skin="glass"] .abicsAccessibilityPopover > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Rows are detached cards with air between them, inset from the shell edge,
+   instead of hairline-separated list items running from edge to edge. This is
+   the one change that stops the panel reading as a stock UI5 list. */
+html[data-sa-skin="glass"] .abicsAccessibilityPopover .saMainPage .sapMPanel {
+  background: var(--sa-glass-row);
+  border: 1px solid var(--sa-glass-row-line);
+  border-radius: 14px;
+  margin: 0 12px 7px;
+  width: auto;
+  overflow: hidden;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+/* The row body is a UI5 toolbar that paints its own background, so it has to
+   go transparent or the card underneath it is never visible. */
+html[data-sa-skin="glass"] .abicsAccessibilityPopover .saMainPage .sapMPanel .sapMTB.sapMPanelHeaderTB {
+  background-color: transparent;
+  padding: 0 13px;
+}
+
+html[data-sa-skin="glass"] .abicsAccessibilityPopover .saMainPage .sapMPanel:hover {
+  background: var(--sa-glass-hover);
+  border-color: var(--sa-glass-line);
+}
+
+/* The active state fills the whole card and drops the inset left bar: on a
+   rounded, detached card a 3px edge marker reads as a rendering fault. */
+html[data-sa-skin="glass"] .abicsAccessibilityPopover .saMainPage .sapMPanel.activeFeature {
+  background: var(--sa-glass-active);
+  border-color: var(--sa-glass-active-line);
+}
+
+html[data-sa-skin="glass"] .abicsAccessibilityPopover .saMainPage .sapMPanel.activeFeature .sapMTB.sapMPanelHeaderTB {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* Wider tracking turns the group labels into quiet markers between card
+   stacks rather than headings competing with the row titles. */
+html[data-sa-skin="glass"] .abicsAccessibilityPopover .saGroup > .saGroupTitle {
+  letter-spacing: 0.14em;
+  padding: 0.9rem 1.1rem 0.4rem;
+}
+
+/* Profiles read as pills, matching the row cards they sit above. */
+html[data-sa-skin="glass"] .abicsAccessibilityPopover .saProfileChips .saProfileChip .sapMBtnInner {
+  border-radius: 999px;
+  background-color: var(--sa-glass-row);
+  border-color: var(--sa-glass-row-line);
+}
+
+html[data-sa-skin="glass"] .abicsAccessibilityPopover .saProfileChips .saProfileChip .sapMBtnInner:hover {
+  background-color: var(--sa-glass-hover);
+}
+
+/* A switch that is on glows, so an enabled feature is legible at a glance
+   without reading the ON/OFF label. */
+html[data-sa-skin="glass"] .abicsAccessibilityPopover .sapMSwt.sapMSwtOn .sapMSwtInner {
+  background: var(--sa-glass-switch-on);
+  border-color: var(--sa-glass-switch-on);
+  box-shadow: 0 0 14px var(--sa-glass-switch-glow);
+}
+
+html[data-sa-skin="glass"] .abicsAccessibilityPopover .sapMSwt.sapMSwtOff .sapMSwtInner {
+  background: var(--sa-glass-surface);
+  border-color: var(--sa-glass-row-line);
+}
+
+/* Buttons become pills, matching the chips. */
+html[data-sa-skin="glass"] .abicsAccessibilityPopover .sapMBtn .sapMBtnInner {
+  border-radius: 999px;
+}
+
+/* ════════════════════ SEITENLEISTE (dock) ════════════════════ */
+
+/* The sticky footer and the detail footer scroll content underneath them, so
+   they need their own opaque surface: the shell's translucency would otherwise
+   render the rows behind them straight through the button labels. */
+html[data-sa-skin="glass"] .abicsAccessibilityPopover .saMainFooter,
+html[data-sa-skin="glass"] .abicsAccessibilityPopover .saDetailFooter {
+  background: var(--sa-glass-solid);
+  border-top: 1px solid var(--sa-glass-line);
+}
+
+html[data-sa-skin="dock"] {
+  --sa-bg: var(--sa-dock-bg);
+  --sa-text: var(--sa-dock-text);
+  --sa-text-2: var(--sa-dock-text-2);
+  --sa-accent: var(--sa-dock-accent);
+  --sa-line: var(--sa-dock-line);
+  --sa-header-bg: var(--sa-dock-bg);
+  --sa-header-text: var(--sa-dock-text);
+  --sa-header-line: var(--sa-dock-line);
+  --sa-row-hover: var(--sa-dock-hover);
+  --sa-row-active: var(--sa-dock-active);
+  --sa-row-active-line: var(--sa-dock-emph);
+  --sa-control-bg: var(--sa-dock-hover);
+  --sa-control-hover: var(--sa-dock-active);
+  --sa-control-text: var(--sa-dock-accent);
+  --sa-control-line: var(--sa-dock-line);
+  --sa-selected-bg: var(--sa-dock-active);
+  --sa-selected-line: var(--sa-dock-emph);
+  --sa-emph-bg: var(--sa-dock-emph);
+  --sa-emph-hover: var(--sa-dock-emph-hover);
+  --sa-emph-text: var(--sa-skin-on-emph);
+  --sa-emph-line: var(--sa-dock-emph);
+  --sa-field-bg: var(--sa-dock-surface);
+  --sa-field-line: var(--sa-dock-line);
+  --sa-track: var(--sa-dock-track);
+  --sa-track-line: var(--sa-dock-track);
+  --sa-track-fill: var(--sa-dock-emph);
+  --sa-focus: var(--sa-dock-accent);
+  --sa-shadow: var(--sa-dock-shadow);
+}
+
+/* The floating skins keep a 12px gap from the window edge; a dock must not.
+   .sapMPopover is carried for specificity against the SAP theme. */
+html[data-sa-skin="dock"] .abicsAccessibilityPopover.sapMPopover {
+  margin-right: 0;
+}
+
+html[data-sa-skin="dock"] .abicsAccessibilityPopover {
+
+  /* UI5 writes top/left/width on the popover element itself, so the docked
+     geometry is the one place a skin cannot win on specificity alone. */
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  left: auto !important;
+  bottom: 0 !important;
+  width: 320px !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  max-width: 86vw;
+  border-radius: 0;
+  border-left: 1px solid var(--sa-dock-line);
+  background: var(--sa-bg);
+  color: var(--sa-text);
+}
+
+html[data-sa-skin="dock"] .abicsAccessibilityPopover .sapMPopoverArr {
+  display: none;
+}
+
+html[data-sa-skin="dock"] .abicsAccessibilityPopover .sapMPopoverCont {
+  max-height: none !important;
+}
+
+html[data-sa-skin="dock"] .abicsAccessibilityPopover .saMainPage .sapMPanel {
+  background: var(--sa-dock-surface);
+  border-radius: 9px;
+  margin-bottom: 4px;
+}
+
+/* While the dock is open the host page is pushed aside, so the panel never
+   covers content. The controller sets the class on <html>. */
+html[data-sa-skin="dock"].saDockOpen body {
+  margin-right: 320px !important;
+  transition: margin-right 0.18s ease;
+}
+
+@media (max-width: 640px) {
+  html[data-sa-skin="dock"] .abicsAccessibilityPopover {
+    width: 86vw !important;
+  }
+
+  html[data-sa-skin="dock"].saDockOpen body {
+    margin-right: 0 !important;
+  }
+}
+
+/* Same reason as the glass footers; the dock palette is already opaque, but the
+   toolbar still needs the colour spelled out because UI5 paints it white. */
+html[data-sa-skin="dock"] .abicsAccessibilityPopover .saMainFooter,
+html[data-sa-skin="dock"] .abicsAccessibilityPopover .saDetailFooter {
+  background: var(--sa-dock-bg);
+  border-top: 1px solid var(--sa-dock-line);
+}
+
+/* ── The docked skin's resting state: edge strip + quick-access rail ──
+   Built in js/dockRail.js as plain DOM on <body>, because while the assistant
+   is closed there is no popover to style. The strip is always there; hovering
+   or focusing anywhere in the dock slides the icon rail out beside it. */
+.saDock {
+  position: fixed;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  z-index: 99;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* Hidden for every skin but the docked one, and while its own panel is open. */
+html:not([data-sa-skin="dock"]) .saDock,
+/* Folded away, not removed: the strip is what the panel is positioned against,
+   and sap.m.Popover closes itself when its opener leaves the layout. Hiding it
+   this way keeps the box (and the anchor) while taking it off the screen and
+   out of the accessibility tree. */
+.saDock.saDockAway {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ── The launcher the library mounts itself ───────────────────────────────
+   Only present when the app did not supply a button of its own. It borrows the
+   assistant's emphasised tokens rather than inventing a palette, so it follows
+   the host's SAP theme and any skin that re-points those tokens. */
+.saOwnLauncherHost {
+  position: fixed;
+  z-index: var(--sa-launcher-z, 98);
+}
+
+.saOwnLauncherHost[data-corner="top-right"] {
+  top: var(--sa-launcher-offset, 20px);
+  right: var(--sa-launcher-offset, 20px);
+}
+
+.saOwnLauncherHost[data-corner="top-left"] {
+  top: var(--sa-launcher-offset, 20px);
+  left: var(--sa-launcher-offset, 20px);
+}
+
+.saOwnLauncherHost[data-corner="bottom-right"] {
+  bottom: var(--sa-launcher-offset, 20px);
+  right: var(--sa-launcher-offset, 20px);
+}
+
+.saOwnLauncherHost[data-corner="bottom-left"] {
+  bottom: var(--sa-launcher-offset, 20px);
+  left: var(--sa-launcher-offset, 20px);
+}
+
+.saOwnLauncher.sapMBtn {
+  width: var(--sa-launcher-size, 56px);
+  height: var(--sa-launcher-size, 56px);
+  min-width: var(--sa-launcher-size, 56px);
+}
+
+.saOwnLauncher .sapMBtnInner {
+  width: var(--sa-launcher-size, 56px);
+  height: var(--sa-launcher-size, 56px);
+  min-width: var(--sa-launcher-size, 56px);
+  border: 0;
+  border-radius: 50%;
+  background: var(--sa-emph-bg);
+  box-shadow: var(--sa-shadow);
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.saOwnLauncher .sapMBtnInner:hover {
+  background: var(--sa-emph-hover);
+}
+
+.saOwnLauncher .sapMBtnIcon {
+  color: var(--sa-emph-text);
+  font-size: 24px;
+}
+
+/* The button grows a little on hover, which is a hint that it is live. It is
+   also the kind of motion the assistant itself offers to switch off, so it
+   goes when the reader asks for less of it. */
+@media (prefers-reduced-motion: reduce) {
+  .saOwnLauncher .sapMBtnInner {
+    transition: none;
+  }
+}
+
+/* The docked skin brings its own launcher, so the host's button stands down
+   while it is active; removing the skin brings the button straight back. */
+html[data-sa-skin="dock"] .saLauncherControl {
+  display: none;
+}
+
+.saDockStrip {
+  width: 7px;
+  height: 96px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px 0 0 5px;
+  background: var(--sa-dock-strip);
+  cursor: pointer;
+  transition: width 0.15s ease, opacity 0.15s ease;
+}
+
+.saDockStrip:focus-visible {
+  outline: 2px solid var(--sa-dock-accent);
+  outline-offset: 2px;
+}
+
+/* The rail is laid out at its real size and slid off-screen, so revealing it
+   costs a transform rather than a relayout, and its buttons keep their place
+   in the tab order instead of appearing from nowhere on focus. */
+.saDockRail {
+  position: absolute;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 7px;
+  border-radius: 12px 0 0 12px;
+  background: var(--sa-dock-bg);
+  box-shadow: -8px 0 24px var(--sa-dock-rail-shadow);
+  transform: translateX(100%);
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 0.18s ease, opacity 0.18s ease, visibility 0.18s;
+}
+
+.saDock:hover .saDockRail,
+.saDock:focus-within .saDockRail {
+  transform: translateX(0);
+  opacity: 1;
+  visibility: visible;
+}
+
+.saDock:hover .saDockStrip,
+.saDock:focus-within .saDockStrip {
+  opacity: 0;
+}
+
+.saDockBtn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: var(--sa-dock-surface);
+  color: var(--sa-dock-accent);
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.saDockBtn:hover {
+  background: var(--sa-dock-hover);
+}
+
+.saDockBtn:focus-visible {
+  outline: 2px solid var(--sa-dock-accent);
+  outline-offset: 2px;
+}
+
+/* A feature that is on is filled, not merely tinted: on a 36px target the
+   difference has to survive being glanced at. */
+.saDockBtn.saDockBtnOn {
+  background: var(--sa-dock-emph);
+  color: var(--sa-skin-on-emph);
+}
+
+.saDockIcon {
+  font-family: "SAP-icons";
+  font-size: 16px;
+  line-height: 1;
+  speak: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.saDockIcon::before {
+  content: attr(data-sap-ui-icon-content);
+}
+
+.saDockSep {
+  width: 18px;
+  height: 1px;
+  margin: 2px 0;
+  background: var(--sa-dock-line);
+}
+
+.saDockMore {
+  color: var(--sa-dock-text-2);
+}
+
+/* A finger needs a bigger target than a mouse pointer, and on a touch device
+   there is no hover to reveal the rail - so it stays out. */
+@media (pointer: coarse) {
+  .saDockBtn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .saDockStrip {
+    width: 14px;
+    height: 120px;
+  }
+}
+
+/* ════════════════════ RING (radial) ════════════════════ */
+
+html[data-sa-skin="radial"] {
+  --sa-bg: var(--sa-ring-bg);
+  --sa-text: var(--sa-ring-text);
+  --sa-text-2: var(--sa-ring-text-2);
+  --sa-accent: var(--sa-ring-accent);
+  --sa-line: var(--sa-ring-line);
+  --sa-header-bg: var(--sa-ring-bg);
+  --sa-header-text: var(--sa-ring-text);
+  --sa-header-line: var(--sa-ring-line);
+  --sa-row-hover: var(--sa-ring-surface);
+  --sa-row-active: var(--sa-ring-surface);
+  --sa-row-active-line: var(--sa-ring-accent);
+  --sa-control-bg: var(--sa-ring-surface);
+  --sa-control-hover: var(--sa-ring-line);
+  --sa-control-text: var(--sa-ring-accent);
+  --sa-control-line: var(--sa-ring-line);
+  --sa-selected-bg: var(--sa-ring-surface);
+  --sa-selected-line: var(--sa-ring-accent);
+  --sa-emph-bg: var(--sa-ring-accent);
+  --sa-emph-hover: var(--sa-ring-accent);
+  --sa-emph-text: var(--sa-ring-on-accent);
+  --sa-emph-line: var(--sa-ring-accent);
+  --sa-field-bg: var(--sa-ring-surface);
+  --sa-field-line: var(--sa-ring-line);
+  --sa-track: var(--sa-ring-line);
+  --sa-track-line: var(--sa-ring-line);
+  --sa-track-fill: var(--sa-ring-accent);
+  --sa-focus: var(--sa-ring-accent);
+  --sa-shadow: 0 24px 60px var(--sa-ring-shadow);
+  --sa-skin-radius: 18px;
+}
+
+html[data-sa-skin="radial"] .abicsAccessibilityPopover.sapMPopover {
+  background: var(--sa-bg);
+  color: var(--sa-text);
+  border: 1px solid var(--sa-ring-line);
+}
+
+html[data-sa-skin="radial"] .abicsAccessibilityPopover .saMainPage .sapMPanel {
+  background: var(--sa-ring-surface);
+  border-radius: 12px;
+  margin: 0 10px 6px;
+  width: auto;
+}
+
+html[data-sa-skin="radial"] .abicsAccessibilityPopover .saMainPage .sapMPanel .sapMTB.sapMPanelHeaderTB {
+  background-color: transparent;
+}
+
+/* The ring itself replaces the launcher, so the host's button stands down. */
+html[data-sa-skin="radial"] .saLauncherControl {
+  display: none;
+}
+
+.saRing {
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  z-index: 99;
+  width: 0;
+  height: 0;
+}
+
+html:not([data-sa-skin="radial"]) .saRing {
+  display: none;
+}
+
+/* Same as the dock: the centre button anchors the panel, so while the panel is
+   open the ring is hidden rather than taken out of the layout. */
+.saRing.saRingAway {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.saRingCentre {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sa-ring-accent);
+  color: var(--sa-ring-on-accent);
+  cursor: pointer;
+  box-shadow: 0 0 34px var(--sa-ring-glow);
+  transition: transform 0.18s ease;
+}
+
+.saRingCentre:focus-visible,
+.saRingBtn:focus-visible {
+  outline: 2px solid var(--sa-ring-accent);
+  outline-offset: 3px;
+}
+
+/* The seats are anchored on the centre button's middle; each one is then moved
+   onto the circle by the offsets js/radialRing.js measures. */
+.saRingSeats {
+  position: absolute;
+  right: 28px;
+  bottom: 28px;
+  width: 0;
+  height: 0;
+}
+
+.saRingBtn {
+  position: absolute;
+  right: -20px;
+  bottom: -20px;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--sa-ring-line);
+  border-radius: 50%;
+  background: var(--sa-ring-surface);
+  color: var(--sa-ring-text);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(0, 0) scale(0.6);
+  transition: transform 0.2s ease, opacity 0.2s ease, visibility 0.2s;
+  transition-delay: var(--sa-ring-delay, 0ms);
+}
+
+.saRing.saRingOpen .saRingBtn {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(var(--sa-ring-x, 0), var(--sa-ring-y, 0)) scale(1);
+}
+
+.saRingBtn:hover {
+  border-color: var(--sa-ring-accent);
+  color: var(--sa-ring-accent);
+}
+
+.saRingBtn.saRingBtnOn {
+  background: var(--sa-ring-accent);
+  border-color: var(--sa-ring-accent);
+  color: var(--sa-ring-on-accent);
+}
+
+.saRingIcon {
+  font-family: "SAP-icons";
+  font-size: 17px;
+  line-height: 1;
+  speak: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.saRingIcon::before {
+  content: attr(data-sap-ui-icon-content);
+}
+
+.saRingCentre .saRingIcon {
+  font-size: 22px;
+}
+
+.saRingBadge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background: var(--sa-ring-bg);
+  color: var(--sa-ring-text);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  display: none;
+}
+
+.saRingBadge.saRingBadgeOn {
+  display: block;
+}
+
+/* A finger needs a bigger target than a pointer does, and the ring is the one
+   place in the assistant where the targets are free-standing circles. */
+@media (pointer: coarse) {
+  .saRingBtn {
+    width: 44px;
+    height: 44px;
+    right: -22px;
+    bottom: -22px;
+  }
+
+  .saRingCentre {
+    width: 60px;
+    height: 60px;
+  }
 }

@@ -37,6 +37,7 @@ export const badgeText = (count) => (count > 99 ? "99+" : String(count));
 const BADGE_CLASS = "saLauncherBadge";
 const HOST_CLASS = "saLauncherBadgeHost";
 const REL_CLASS = "saLauncherBadgeRel";
+const LAUNCHER_CLASS = "saLauncherControl";
 const ORIG_LABEL = "data-sa-orig-label";
 const NO_LABEL = "\u0000";
 
@@ -115,14 +116,30 @@ const watchModel = () => {
     });
 };
 
+// Marks every registered launcher so a skin has a reliable hook on it. The
+// badge host class is not one: it exists only while a badge is actually shown,
+// so a skin keyed on it would lose the launcher as soon as the last feature is
+// switched off. The docked skin uses this to stand the launcher down while its
+// own edge strip is the way in.
+export const markLaunchers = () => {
+    _attached.forEach((oControl) => {
+        const oRoot = typeof oControl.getDomRef === "function" ? oControl.getDomRef() : null;
+        if (oRoot) oRoot.classList.add(LAUNCHER_CLASS);
+    });
+};
+
 export const attachLauncherBadge = (oControl) => {
     if (!oControl || typeof oControl.addEventDelegate !== "function" || _attached.has(oControl)) return;
     _attached.add(oControl);
     oControl.addEventDelegate({
-        onAfterRendering: () => renderBadge(oControl, currentCount())
+        onAfterRendering: () => {
+            renderBadge(oControl, currentCount());
+            markLaunchers();
+        }
     });
     watchModel();
     renderBadge(oControl, currentCount());
+    markLaunchers();
 };
 
 export const refreshLauncherBadges = refreshAll;

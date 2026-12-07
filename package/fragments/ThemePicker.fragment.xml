@@ -1,0 +1,43 @@
+<core:FragmentDefinition
+   xmlns="sap.m"
+   xmlns:core="sap.ui.core"
+>
+   <VBox id="saPageTheme" class="saPage saDetailPage saThemePage" width="100%">
+      <Text id="saThemeIntro" text="{i18n>theme.intro}" class="saTplHint saThemeIntro" />
+      <List
+         id="saThemeList"
+         items="{settings>/uiThemes}"
+         showSeparators="None"
+         mode="SingleSelectMaster"
+         ariaLabelledBy="saThemeIntro"
+         selectionChange=".onThemeSelect"
+         class="saThemeList"
+      >
+         <CustomListItem
+            type="Active"
+            selected="{= ${settings>key} === ${settings>/uiTheme}}"
+            class="saThemeItem"
+         >
+            <customData>
+               <core:CustomData key="theme" value="{settings>key}" />
+            </customData>
+            <HBox alignItems="Center" width="100%" class="saThemeRow" renderType="Bare">
+               <VBox class="saThemeSwatch" renderType="Bare">
+                  <customData>
+                     <core:CustomData key="swatch" value="{settings>key}" writeToDom="true" />
+                  </customData>
+                  <layoutData><FlexItemData shrinkFactor="0" /></layoutData>
+               </VBox>
+               <VBox class="saThemeTexts" renderType="Bare">
+                  <layoutData><FlexItemData growFactor="1" shrinkFactor="1" /></layoutData>
+                  <Text text="{path: 'settings>titleKey', formatter: '.fmtI18n'}" wrapping="true" class="saThemeTitle" />
+                  <Text text="{path: 'settings>descKey', formatter: '.fmtI18n'}" wrapping="true" class="saThemeDesc" />
+               </VBox>
+            </HBox>
+         </CustomListItem>
+      </List>
+      <HBox class="saDetailFooter" justifyContent="End" alignItems="Center" renderType="Bare">
+         <Button text="{i18n>detail.done}" type="Emphasized" press=".onDetailDone" class="saFooterBtn saFooterDone" />
+      </HBox>
+   </VBox>
+</core:FragmentDefinition>
